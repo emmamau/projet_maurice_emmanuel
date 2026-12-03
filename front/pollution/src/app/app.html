@@ -1,4 +1,20 @@
 <main class="main-layout">
-  <app-pollution-list />
+  @if (authService.isAuthenticated()) {
+    <nav class="topbar">
+      <div class="topbar-inner">
+        <span class="brand">Pollution App</span>
+        <div class="user-actions">
+          @if (authService.currentUser(); as user) {
+            <span class="user-name">
+              {{ user.prenom ? user.prenom + ' ' + user.nom : user.nom }} ({{ user.login }})
+            </span>
+          }
+          <button type="button" class="btn-logout" (click)="authService.logout()">
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </nav>
+  }
   <router-outlet />
 </main>

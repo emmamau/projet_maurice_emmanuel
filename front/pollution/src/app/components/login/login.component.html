@@ -1,0 +1,38 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h1>Connexion</h1>
+    <p class="subtitle">Connectez-vous pour consulter les relevés de pollution.</p>
+
+    @if (errorMessage()) {
+      <div class="alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="login">Identifiant</label>
+        <input id="login" type="text" formControlName="login" placeholder="ex: admin" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading() || form.invalid">
+        {{ loading() ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+
+    <p class="demo-hint">Compte démo : <code>admin</code> / <code>admin123</code></p>
+
+    <div class="auth-footer">
+      Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+    </div>
+  </div>
+</div>

@@ -20,5 +20,8 @@ export const config: AppConfig = {
   }
 };
 
+export const ACCESS_TOKEN_SECRET: string =
+  process.env.ACCESS_TOKEN_SECRET || "dev_secret_key_change_in_production";
+
 export const { BDD } = config;
 export default config;

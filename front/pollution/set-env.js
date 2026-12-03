@@ -3,19 +3,23 @@ const path = require('path');
 
 // Récupère l'hôte fourni par Render (ex: "pollution-api-7xsa" ou "pollution-api-7xsa.onrender.com")
 // ou une URL complète si API_URL est spécifiée
-let hostOrUrl = (process.env.API_HOST || process.env.API_URL || 'pollution-api-7xsa.onrender.com').trim();
+const rawEnv = (process.env.API_HOST || process.env.API_URL || '').trim();
 
-// Supprime tout port résiduel éventuel (ex: :10000)
-hostOrUrl = hostOrUrl.split(':')[0];
+if (!rawEnv) {
+  console.error(
+    '[set-env] Erreur : la variable d\'environnement API_HOST ou API_URL est requise pour le build.'
+  );
+  process.exit(1);
+}
 
 let fullUrl = '';
-if (hostOrUrl.startsWith('http://') || hostOrUrl.startsWith('https://')) {
-  fullUrl = hostOrUrl;
-} else if (hostOrUrl.endsWith('.onrender.com')) {
-  fullUrl = `https://${hostOrUrl}`;
+if (rawEnv.startsWith('http://') || rawEnv.startsWith('https://')) {
+  fullUrl = rawEnv;
 } else {
-  // Render fournit le nom d'hôte ou sous-domaine
-  fullUrl = `https://${hostOrUrl}.onrender.com`;
+  const host = rawEnv.split(':')[0];
+  fullUrl = host.endsWith('.onrender.com')
+    ? `https://${host}`
+    : `https://${host}.onrender.com`;
 }
 
 const cleanBaseUrl = fullUrl.trim().replace(/\/+$/, '');
@@ -30,4 +34,3 @@ const envContent = `export const environment = {
 const targetPath = path.join(__dirname, 'src', 'environments', 'environment.ts');
 fs.writeFileSync(targetPath, envContent, 'utf8');
 console.log(`[set-env] Configuration dynamique injectée dans environment.ts -> apiUrl = ${apiUrl}`);
-

@@ -1,5 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import cors, { CorsOptions } from "cors";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import db from "./models";
 import initRoutes from "./routes";
 
@@ -46,6 +48,19 @@ db.sequelize
           { ville: "Nantes", polluant: "CO2", valeur: 12.0, date: "2026-10-18", description: "Conditions atmosphériques favorables" }
         ]);
         console.log("Jeu de données initial pour la table pollution inséré avec succès.");
+      }
+      const userCount = await db.utilisateurs.count();
+      if (userCount === 0) {
+        const hashedPassword = await bcrypt.hash("admin123", 10);
+        await db.utilisateurs.create({
+          id: crypto.randomUUID(),
+          nom: "Admin",
+          prenom: "Demo",
+          login: "admin",
+          pass: hashedPassword,
+          email: "admin@cnam.fr"
+        });
+        console.log("Utilisateur de démo créé avec succès (login: admin).");
       }
     } catch (seedErr: unknown) {
       console.warn("Remarque : impossible d'insérer les données d'initialisation :", seedErr);
